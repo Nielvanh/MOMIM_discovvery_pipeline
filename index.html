@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases</title>
+<meta name="description" content="A governed multi-agent pipeline for disease-level reanalysis of unsolved OMIM phenotypes.">
+<script>document.documentElement.className='js';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:oklch(99% 0.003 250); --surface:oklch(100% 0 0); --wash:oklch(97% 0.012 255);
+  --ink:oklch(23% 0.03 262); --tx:oklch(34% 0.02 262); --muted:oklch(49% 0.02 262); --faint:oklch(60% 0.016 262);
+  --blue:oklch(47% 0.17 258); --blue-d:oklch(37% 0.15 263);
+  --rule:oklch(45% 0.03 262 / .13); --ring:oklch(47% 0.17 258 / .3);
+  --shadow:0 1px 2px oklch(30% .04 262/.05), 0 14px 34px -16px oklch(38% .1 262/.2);
+  --fd:'Source Serif 4',Georgia,serif; --fb:'Inter',system-ui,-apple-system,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1); --edge:clamp(22px,6vw,80px);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth;}}
+body{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:clamp(16px,1.05vw,17.5px);line-height:1.72;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+::selection{background:oklch(47% .17 258 / .16);}
+h1,h2,h3{font-family:var(--fd);color:var(--ink);font-weight:600;letter-spacing:-.018em;line-height:1.1;text-wrap:balance;}
+strong{color:var(--ink);font-weight:600;} em{font-style:italic;color:var(--blue);}
+a{color:var(--blue);}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;z-index:45;background:var(--blue);}
+
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:13px var(--edge);background:oklch(100% 0 0 / .85);border-bottom:1px solid var(--rule);backdrop-filter:blur(10px);}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;}
+.mark{width:24px;height:24px;flex:none;}
+.wm{font-family:var(--fd);font-weight:600;font-size:.94rem;color:var(--ink);white-space:nowrap;}
+.wm b{color:var(--blue);}
+.tabs{display:flex;gap:3px;background:var(--wash);border:1px solid var(--rule);border-radius:8px;padding:4px;}
+.tab{font-family:var(--fb);font-size:.83rem;font-weight:500;color:var(--muted);background:none;border:0;padding:8px 16px;border-radius:5px;cursor:pointer;transition:color .2s,background .2s;white-space:nowrap;}
+.tab:hover{color:var(--ink);} .tab[aria-selected="true"]{background:var(--surface);color:var(--blue);box-shadow:0 1px 2px oklch(30% .04 262/.08);}
+@media(max-width:540px){.wm{display:none;}}
+
+.panel{display:none;} .panel.on{display:block;}
+main{max-width:var(--maxw);}
+.wrap{max-width:940px;margin:0 auto;padding:0 var(--edge);}
+.col{max-width:680px;}
+section{padding:clamp(56px,8vh,96px) 0;}
+.rule{height:1px;background:var(--rule);max-width:940px;margin:0 auto;}
+
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+.js .rv.in{opacity:1;transform:none;}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none;}}
+
+/* hero */
+.hero{padding:clamp(70px,13vh,150px) 0 clamp(50px,7vh,84px);}
+.eyebrow{font-family:var(--fb);font-size:.8rem;font-weight:600;letter-spacing:.02em;color:var(--blue);margin-bottom:20px;}
+.hero h1{font-size:clamp(2.1rem,4.6vw,3.5rem);line-height:1.08;letter-spacing:-.02em;max-width:20ch;}
+.hero .sub{margin-top:22px;font-size:clamp(1.15rem,1.9vw,1.4rem);color:var(--muted);font-family:var(--fd);line-height:1.5;max-width:44ch;}
+.byline{margin-top:30px;font-size:.9rem;color:var(--faint);}
+.byline b{color:var(--tx);font-weight:600;}
+
+/* generic section */
+h2{font-size:clamp(1.7rem,3.2vw,2.4rem);max-width:22ch;}
+.kicker{font-family:var(--fb);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;}
+.col p{margin-top:18px;color:var(--tx);}
+.col p.big{font-size:clamp(1.12rem,1.7vw,1.32rem);color:var(--ink);font-family:var(--fd);line-height:1.5;}
+.lead-in{color:var(--muted);}
+
+/* the two-part problem */
+.split{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:34px;}
+.split .h{font-family:var(--fd);font-size:1.2rem;font-weight:600;color:var(--ink);margin-bottom:8px;}
+.split p{color:var(--muted);font-size:.98rem;margin:0;}
+@media(max-width:640px){.split{grid-template-columns:1fr;gap:24px;}}
+
+/* the spine */
+.spine{margin-top:30px;display:grid;gap:2px;border:1px solid var(--rule);border-radius:12px;overflow:hidden;}
+.spine .r{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:baseline;background:var(--surface);padding:20px 24px;}
+.spine .r+.r{border-top:1px solid var(--rule);}
+.spine .w{font-family:var(--fd);font-style:italic;font-size:1.1rem;color:var(--blue);white-space:nowrap;}
+.spine .t{color:var(--muted);font-size:.98rem;} .spine .t b{color:var(--ink);}
+
+/* figure */
+figure{margin:44px auto 0;max-width:940px;}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);}
+figcaption{margin-top:14px;font-size:.9rem;color:var(--muted);line-height:1.55;max-width:70ch;}
+figcaption b{color:var(--ink);font-family:var(--fd);}
+.diagram{background:var(--surface);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow);padding:clamp(20px,4vw,44px);overflow-x:auto;min-height:120px;}
+.mermaid{display:flex;justify-content:center;}
+.mermaid:not([data-processed]){visibility:hidden;}
+.mermaid svg{max-width:100%;height:auto;}
+.mermaid .cluster rect{rx:12px;} .mermaid .node rect,.mermaid .node polygon{rx:8px;}
+
+/* endpoints */
+.ends{margin-top:26px;}
+.end{padding:20px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(140px,.34fr) 1fr;gap:12px 30px;align-items:baseline;}
+.end:last-child{border-bottom:1px solid var(--rule);}
+.end h3{font-size:1.2rem;font-weight:600;} .end.hi h3{color:var(--blue);}
+.end p{color:var(--muted);font-size:.96rem;margin:0;}
+@media(max-width:560px){.end{grid-template-columns:1fr;gap:4px;}}
+
+.btn{display:inline-flex;align-items:center;gap:10px;margin-top:30px;font-family:var(--fb);font-weight:600;font-size:.96rem;min-height:52px;padding:0 28px;border-radius:8px;text-decoration:none;background:var(--blue);color:#fff;border:0;cursor:pointer;box-shadow:0 8px 20px -8px var(--ring);transition:transform .25s var(--ease),background .25s;}
+.btn:hover{transform:translateY(-2px);background:var(--blue-d);}
+.btn .a{transition:transform .25s var(--ease);} .btn:hover .a{transform:translateX(3px);}
+
+/* manuscripts */
+.mgrid{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;}
+.paper{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:26px 24px 22px;text-decoration:none;color:var(--tx);box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s;}
+.paper:hover{transform:translateY(-4px);border-color:var(--ring);}
+.paper .kind{font-family:var(--fb);font-size:.72rem;font-weight:600;letter-spacing:.02em;color:var(--blue);margin-bottom:15px;}
+.paper.feat{background:linear-gradient(180deg,oklch(47% .17 258 / .045),var(--surface) 55%);border-color:var(--ring);}
+.paper h3{font-size:1.32rem;line-height:1.16;margin-bottom:10px;color:var(--ink);}
+.paper p{font-size:.92rem;color:var(--muted);flex:1;line-height:1.55;}
+.paper .go{margin-top:20px;font-family:var(--fb);font-weight:600;font-size:.86rem;color:var(--blue);display:flex;gap:7px;align-items:center;}
+.paper .go .a{transition:transform .25s var(--ease);} .paper:hover .go .a{transform:translateX(3px);}
+
+footer{padding:46px var(--edge) 60px;border-top:1px solid var(--rule);background:var(--wash);margin-top:20px;}
+footer .nm{font-family:var(--fd);font-weight:600;font-size:1.2rem;color:var(--ink);}
+footer .af{margin-top:7px;color:var(--faint);font-size:.86rem;}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header>
+  <a class="brand" href="#overview" data-tab="overview">
+    <svg class="mark" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="8" fill="oklch(47% 0.17 258)"/><path d="M8 30 L30 8" stroke="#fff" stroke-width="3.5"/><circle cx="29" cy="29" r="4" fill="oklch(74% 0.15 68)"/></svg>
+    <span class="wm">Graph-Based Discovery <b>· Vanhamel</b></span>
+  </a>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button class="tab" role="tab" data-tab="manuscripts" aria-selected="false">Manuscripts</button>
+  </div>
+</header>
+
+<!-- ══════ OVERVIEW ══════ -->
+<main id="overview" class="panel on" role="tabpanel">
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Ghent University · BioBix · ISMB</div>
+    <h1>AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases</h1>
+    <p class="sub">A governed multi-agent pipeline for disease-level reanalysis of unsolved OMIM phenotypes.</p>
+    <p class="byline"><b>Niel Vanhamel</b> — with a computational pipeline that reads the public evidence a case is scattered across, and argues its way to a testable answer.</p>
+  </section>
+</div>
+<div class="rule"></div>
+<div class="wrap">
+
+  <!-- ACT I -->
+  <section>
+    <div class="col">
+      <div class="kicker rv">The problem</div>
+      <h2 class="rv">Why half of Mendelian diseases stay unsolved.</h2>
+      <p class="big rv">It is rarely that the evidence doesn't exist. It is that no one can hold all of it at once.</p>
+    </div>
+    <div class="split rv">
+      <div><div class="h">The evidence is scattered</div><p>For a single unsolved disease, the decisive facts are spread across OMIM, HPO, the literature, model-organism databases, expression atlases, regulatory maps, and variant resources. Each clue lives in a different silo; connecting them by hand is slow, and the negative results are never written down.</p></div>
+      <div><div class="h">Ranking is too blunt</div><p>Most tools compress the question into a ranked gene list. That is useful for triage — but insufficient when the real explanation is a non-coding lesion, a two-gene architecture, a historically lumped label, or the honest conclusion that no single gene fits.</p></div>
+    </div>
+    <div class="col"><p class="rv">Large language model agents can finally read and reason across all of that at once. But turned loose, they anchor on a first guess, collect shallow support, and force an answer — the failure modes that make an automated result untrustworthy.</p></div>
+  </section>
+</div>
+<div class="rule"></div>
+<div class="wrap">
+
+  <!-- ACT II -->
+  <section>
+    <div class="col">
+      <div class="kicker rv">The method</div>
+      <h2 class="rv">Make the rigor part of the architecture — not the prompt.</h2>
+      <p class="rv lead-in">The pipeline lets agents reason, but constrains <em>when</em> they reason, what evidence they must see, and when a conclusion is allowed. Three commitments carry the whole design:</p>
+      <div class="spine rv">
+        <div class="r"><span class="w">Breadth first</span><span class="t">A broad, reproducible candidate net — built by walking curated biological graphs, and widened by mechanism reasoning that reaches genes <b>no association signal</b> connects to the disease.</span></div>
+        <div class="r"><span class="w">Skepticism next</span><span class="t">Context-isolated specialists <b>challenge</b> the leading hypothesis — blind-spot search, adversarial stress tests, discriminative review — rather than voting it up.</span></div>
+        <div class="r"><span class="w">Honesty last</span><span class="t">An independent audit blocks shallow closure before synthesis, and an <b>honest null</b> is a permitted, reportable endpoint.</span></div>
+      </div>
+    </div>
+    <figure class="rv">
+      <div class="diagram"><pre class="mermaid">
+flowchart TD
+  M(["Disease manifest"]):::term --&gt; B
+  subgraph CE [Candidate entry]
+  direction TB
+    B["Broad graph sweep"]:::entry --&gt; T["Weighted triage"]:::entry
+    T --&gt; S["Agentic screen + mechanism reasoning"]:::mech
+  end
+  S --&gt; W1
+  subgraph IN [Agentic investigation]
+  direction TB
+    W1["Wave 1 · candidate assessment"]:::wave --&gt; W2["Wave 2 · blind spots + stress-test"]:::wave
+    W2 --&gt; W3["Wave 3 · evidence execution"]:::wave
+    W3 --&gt; W4["Wave 4 · discriminative review"]:::wave
+  end
+  W4 --&gt; A{"Independent audit"}:::gate
+  A --&gt; W5["Wave 5 · mechanistic synthesis"]:::wave
+  W5 --&gt; R(["Manuscript"]):::term
+  classDef term fill:#1e3c9c,color:#ffffff,stroke-width:0px;
+  classDef entry fill:#3459c6,color:#ffffff,stroke-width:0px;
+  classDef mech fill:#e69f00,color:#2a1e00,stroke-width:0px;
+  classDef wave fill:#eef2fb,stroke:#cdd9f2,color:#22345f;
+  classDef gate fill:#ffffff,stroke:#1e3c9c,color:#1e3c9c;
+  style CE fill:#fbfcfe,stroke:#e6ebf7,color:#5b647d
+  style IN fill:#fbfcfe,stroke:#e6ebf7,color:#5b647d
+      </pre></div>
+      <figcaption><b>The pipeline.</b> A disease-first manifest frames the question; a broad candidate-entry layer feeds context-isolated specialist agents; mechanism-specific evidence, independent audit, and mechanistic synthesis follow — each stage narrowing the pool while preserved exclusions travel forward.</figcaption>
+    </figure>
+    <div class="col">
+      <p class="rv" style="margin-top:40px">The product is not only a nominated gene. It is an auditable argument: what was considered, what was excluded and why, what remains uncertain, and the single experiment that would decide. Every case ends in one of three honest ways.</p>
+      <div class="ends rv">
+        <div class="end"><h3>A mechanism</h3><p>A lead that survives every stage, with a causal chain to match.</p></div>
+        <div class="end"><h3>A plausible lead</h3><p>A promising direction, its residual uncertainty stated rather than hidden.</p></div>
+        <div class="end hi"><h3>An honest null</h3><p>A well-argued "not yet" — a reusable negative that saves the next team the same work.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="rule"></div>
+<div class="wrap">
+
+  <!-- ACT III -->
+  <section>
+    <div class="col">
+      <div class="kicker rv">The proof</div>
+      <h2 class="rv">It has already written real papers — across real diseases.</h2>
+      <p class="rv">The clearest evidence that the approach generalises is that it has produced standalone manuscripts spanning every endpoint type: a mechanistic lead, a reclassification, an honest null, plus the methods and governance papers. Not one lucky case — a range of them.</p>
+      <button class="btn rv" type="button" data-tab="manuscripts">Read the manuscripts <span class="a">→</span></button>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- ══════ MANUSCRIPTS ══════ -->
+<main id="manuscripts" class="panel" role="tabpanel">
+<div class="wrap">
+  <section class="hero" style="padding-bottom:0">
+    <div class="eyebrow">Generated outputs</div>
+    <h1 style="font-size:clamp(1.9rem,4vw,3rem)">Papers the pipeline has written.</h1>
+    <p class="sub">Each completed run emits a standalone, submission-shaped manuscript — figures, references, and an exclusion ledger included. These are real outputs, not templates.</p>
+  </section>
+  <section style="padding-top:34px">
+    <div class="mgrid">
+      <a class="paper feat" href="papers/methods.pdf" target="_blank" rel="noopener">
+        <div class="kind">Methods · the pipeline</div>
+        <h3>AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases</h3>
+        <p>The full architecture — governed agents, graph-based candidate entry, mechanism reasoning, and the public-resource breadth behind every run.</p>
+        <span class="go">Read PDF <span class="a">→</span></span>
+      </a>
+      <a class="paper" href="papers/omim208300_chylous_ascites.pdf" target="_blank" rel="noopener">
+        <div class="kind">OMIM 208300 · plausible lead</div>
+        <h3>Congenital Chylous Ascites</h3>
+        <p>A lymphatic-development mechanism surfaced and argued, with its residual uncertainty stated rather than hidden.</p>
+        <span class="go">Read PDF <span class="a">→</span></span>
+      </a>
+      <a class="paper" href="papers/omim138070_glucoglycinuria.pdf" target="_blank" rel="noopener">
+        <div class="kind">OMIM 138070 · honest null</div>
+        <h3>Glucoglycinuria</h3>
+        <p>Every single-gene unifier tested and excluded on a decisive feature. The exclusion ledger is the result — a reusable, trustworthy negative.</p>
+        <span class="go">Read PDF <span class="a">→</span></span>
+      </a>
+      <a class="paper" href="papers/omim200400_achalasia.pdf" target="_blank" rel="noopener">
+        <div class="kind">OMIM 200400 · reclassification</div>
+        <h3>Familial Esophageal Achalasia</h3>
+        <p>Locus heterogeneity resolved across nitrergic and smooth-muscle arms, including a candidate no association method would have ranked.</p>
+        <span class="go">Read PDF <span class="a">→</span></span>
+      </a>
+      <a class="paper" href="papers/agentic_governance.pdf" target="_blank" rel="noopener">
+        <div class="kind">Meta · methodology</div>
+        <h3>Governing Agentic Behaviour in Scientific Discovery</h3>
+        <p>The behavioural-failure controls that keep long-running agents honest — anchoring, tunnel vision, premature closure — with this pipeline as the case study.</p>
+        <span class="go">Read PDF <span class="a">→</span></span>
+      </a>
+    </div>
+    <p style="margin-top:34px;color:var(--faint);font-size:.9rem;max-width:70ch">Familial esophageal achalasia (OMIM 200400) is shown from an earlier completed analysis; its run directory was archived for a fresh acceptance test, but the manuscript stands on its own.</p>
+  </section>
+</div>
+<footer>
+  <div class="wrap" style="padding:0">
+    <div class="nm">Niel Vanhamel</div>
+    <div class="af">Ghent University · BioBix &nbsp;·&nbsp; AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases</div>
+  </div>
+</footer>
+</main>
+
+<script>
+(function(){
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var panels={overview:document.getElementById('overview'),manuscripts:document.getElementById('manuscripts')};
+  function activate(name,push){if(!panels[name])return;
+    for(var k in panels)panels[k].classList.toggle('on',k===name);
+    document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.getAttribute('data-tab')===name);});
+    panels[name].querySelectorAll('.rv').forEach(function(el){el.classList.add('in');});
+    scrollTo(0,0);if(push)history.replaceState(null,'','#'+name);}
+  document.querySelectorAll('[data-tab]').forEach(function(t){t.addEventListener('click',function(e){e.preventDefault();activate(t.getAttribute('data-tab'),true);});});
+  if(location.hash==='#manuscripts')activate('manuscripts',false);
+
+  var bar=document.getElementById('bar'),tk=false;
+  addEventListener('scroll',function(){if(tk)return;tk=true;requestAnimationFrame(function(){
+    var m=(document.documentElement.scrollHeight-innerHeight)||1;bar.style.width=(scrollY/m*100)+'%';tk=false;});},{passive:true});
+
+  var items=[].slice.call(document.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window && !RM){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    items.forEach(function(el){io.observe(el);});
+    setTimeout(function(){document.querySelectorAll('.panel.on .rv:not(.in)').forEach(function(el){if(el.getBoundingClientRect().top<innerHeight*1.15)el.classList.add('in');});},2200);
+  } else { items.forEach(function(el){el.classList.add('in');}); }
+})();
+</script>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad:true, securityLevel:'loose', theme:'base',
+    themeVariables:{ fontFamily:'Inter, system-ui, sans-serif', fontSize:'15px',
+      lineColor:'#9fb0d4', primaryColor:'#eef2fb', primaryBorderColor:'#cdd9f2', primaryTextColor:'#22345f' },
+    flowchart:{ curve:'basis', nodeSpacing:24, rankSpacing:34, padding:12, useMaxWidth:true }
+  });
+</script>
+</body>
+</html>
