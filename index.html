@@ -4,314 +4,709 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases</title>
-<meta name="description" content="A governed multi-agent pipeline for disease-level reanalysis of unsolved OMIM phenotypes.">
+<meta name="description" content="A governed multi-agent pipeline that reanalyses unsolved OMIM phenotypes — reading the scattered public evidence and arguing its way to a testable, auditable answer.">
+<meta name="author" content="Niel Vanhamel">
+<meta property="og:title" content="AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases">
+<meta property="og:description" content="A governed multi-agent pipeline for disease-level reanalysis of unsolved OMIM phenotypes.">
+<meta property="og:type" content="website">
 <script>document.documentElement.className='js';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:oklch(99% 0.003 250); --surface:oklch(100% 0 0); --wash:oklch(97% 0.012 255);
-  --ink:oklch(23% 0.03 262); --tx:oklch(34% 0.02 262); --muted:oklch(49% 0.02 262); --faint:oklch(60% 0.016 262);
-  --blue:oklch(47% 0.17 258); --blue-d:oklch(37% 0.15 263);
-  --rule:oklch(45% 0.03 262 / .13); --ring:oklch(47% 0.17 258 / .3);
-  --shadow:0 1px 2px oklch(30% .04 262/.05), 0 14px 34px -16px oklch(38% .1 262/.2);
-  --fd:'Source Serif 4',Georgia,serif; --fb:'Inter',system-ui,-apple-system,sans-serif;
-  --ease:cubic-bezier(.22,1,.36,1); --edge:clamp(22px,6vw,80px);
+  /* surfaces */
+  --bg:#f7f8fb;
+  --surface:#ffffff;
+  --wash:#eef2f8;
+  --wash-2:#f2f5fa;
+  /* ink */
+  --ink:#141d31;
+  --tx:#3a445a;
+  --muted:#5c667d;
+  --faint:#8b94a7;
+  /* accent */
+  --blue:#2a54c6;
+  --blue-d:#1e3fa0;
+  --blue-l:#3f6cdf;
+  --blue-wash:#e9eefc;
+  --amber:#c9821b;
+  --amber-wash:#fbf1df;
+  --teal:#0f8a72;
+  --green:#1f8a53;
+  /* structure */
+  --line:#e2e7f0;
+  --line-2:#d3daea;
+  --ring:rgba(42,84,198,.28);
+  --shadow-sm:0 1px 2px rgba(20,29,49,.05);
+  --shadow:0 2px 4px rgba(20,29,49,.04), 0 14px 34px -18px rgba(30,44,90,.28);
+  --shadow-lg:0 4px 8px rgba(20,29,49,.05), 0 24px 60px -26px rgba(30,44,90,.34);
+  /* type */
+  --fd:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --fb:'Inter',system-ui,-apple-system,sans-serif;
+  --fm:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --edge:clamp(20px,5.5vw,72px);
+  --maxw:1120px;
+  --readw:720px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-html{-webkit-text-size-adjust:100%;}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:76px;}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth;}}
-body{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:clamp(16px,1.05vw,17.5px);line-height:1.72;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
-::selection{background:oklch(47% .17 258 / .16);}
-h1,h2,h3{font-family:var(--fd);color:var(--ink);font-weight:600;letter-spacing:-.018em;line-height:1.1;text-wrap:balance;}
-strong{color:var(--ink);font-weight:600;} em{font-style:italic;color:var(--blue);}
-a{color:var(--blue);}
-#bar{position:fixed;top:0;left:0;height:2px;width:0;z-index:45;background:var(--blue);}
+body{
+  background:var(--bg);color:var(--tx);
+  font-family:var(--fb);font-size:clamp(15.5px,.55vw + 14px,17px);line-height:1.68;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
+}
+::selection{background:rgba(42,84,198,.15);color:var(--ink);}
+img,svg{max-width:100%;}
+h1,h2,h3,h4{font-family:var(--fd);color:var(--ink);font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance;}
+strong,b{color:var(--ink);font-weight:600;}
+em{font-style:italic;}
+a{color:var(--blue);text-decoration:none;}
+.mono{font-family:var(--fm);}
 
-header{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:13px var(--edge);background:oklch(100% 0 0 / .85);border-bottom:1px solid var(--rule);backdrop-filter:blur(10px);}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;}
-.mark{width:24px;height:24px;flex:none;}
-.wm{font-family:var(--fd);font-weight:600;font-size:.94rem;color:var(--ink);white-space:nowrap;}
-.wm b{color:var(--blue);}
-.tabs{display:flex;gap:3px;background:var(--wash);border:1px solid var(--rule);border-radius:8px;padding:4px;}
-.tab{font-family:var(--fb);font-size:.83rem;font-weight:500;color:var(--muted);background:none;border:0;padding:8px 16px;border-radius:5px;cursor:pointer;transition:color .2s,background .2s;white-space:nowrap;}
-.tab:hover{color:var(--ink);} .tab[aria-selected="true"]{background:var(--surface);color:var(--blue);box-shadow:0 1px 2px oklch(30% .04 262/.08);}
-@media(max-width:540px){.wm{display:none;}}
+/* ── layout helpers ── */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--edge);}
+.readable{max-width:var(--readw);}
+section{padding:clamp(56px,8.5vh,104px) 0;position:relative;}
+.divider{height:1px;background:var(--line);max-width:calc(var(--maxw) - var(--edge)*2);margin:0 auto;}
+.kicker{
+  font-family:var(--fm);font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--blue);display:inline-flex;align-items:center;gap:9px;margin-bottom:18px;
+}
+.kicker::before{content:"";width:22px;height:1.5px;background:var(--blue);border-radius:2px;}
+h2.head{font-size:clamp(1.62rem,3.1vw,2.35rem);max-width:19ch;line-height:1.1;}
+.lede{margin-top:20px;font-family:var(--fd);font-size:clamp(1.12rem,1.6vw,1.34rem);line-height:1.5;color:var(--ink);max-width:40ch;}
+.copy{margin-top:18px;color:var(--tx);}
+.copy.dim{color:var(--muted);}
 
-.panel{display:none;} .panel.on{display:block;}
-main{max-width:var(--maxw);}
-.wrap{max-width:940px;margin:0 auto;padding:0 var(--edge);}
-.col{max-width:680px;}
-section{padding:clamp(56px,8vh,96px) 0;}
-.rule{height:1px;background:var(--rule);max-width:940px;margin:0 auto;}
-
-.js .rv{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+/* reveal */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
 .js .rv.in{opacity:1;transform:none;}
+.js .rv.d1{transition-delay:.06s;}.js .rv.d2{transition-delay:.12s;}.js .rv.d3{transition-delay:.18s;}.js .rv.d4{transition-delay:.24s;}
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none;}}
 
-/* hero */
-.hero{padding:clamp(70px,13vh,150px) 0 clamp(50px,7vh,84px);}
-.eyebrow{font-family:var(--fb);font-size:.8rem;font-weight:600;letter-spacing:.02em;color:var(--blue);margin-bottom:20px;}
-.hero h1{font-size:clamp(2.1rem,4.6vw,3.5rem);line-height:1.08;letter-spacing:-.02em;max-width:20ch;}
-.hero .sub{margin-top:22px;font-size:clamp(1.15rem,1.9vw,1.4rem);color:var(--muted);font-family:var(--fd);line-height:1.5;max-width:44ch;}
-.byline{margin-top:30px;font-size:.9rem;color:var(--faint);}
-.byline b{color:var(--tx);font-weight:600;}
+/* progress bar */
+#bar{position:fixed;top:0;left:0;height:2.5px;width:0;z-index:60;background:linear-gradient(90deg,var(--blue),var(--blue-l));transition:width .1s linear;}
 
-/* generic section */
-h2{font-size:clamp(1.7rem,3.2vw,2.4rem);max-width:22ch;}
-.kicker{font-family:var(--fb);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;}
-.col p{margin-top:18px;color:var(--tx);}
-.col p.big{font-size:clamp(1.12rem,1.7vw,1.32rem);color:var(--ink);font-family:var(--fd);line-height:1.5;}
-.lead-in{color:var(--muted);}
+/* ── header ── */
+header{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px var(--edge);background:rgba(247,248,251,.82);border-bottom:1px solid transparent;
+  backdrop-filter:saturate(1.4) blur(12px);transition:border-color .3s,background .3s;
+}
+header.scrolled{border-bottom-color:var(--line);background:rgba(247,248,251,.9);}
+.brand{display:flex;align-items:center;gap:11px;flex:none;}
+.mark{width:30px;height:30px;flex:none;border-radius:8px;box-shadow:0 2px 6px -1px var(--ring);}
+.brand .wm{display:flex;flex-direction:column;line-height:1.15;}
+.brand .wm .t{font-family:var(--fm);font-size:.7rem;font-weight:600;letter-spacing:.06em;color:var(--ink);text-transform:uppercase;}
+.brand .wm .s{font-size:.72rem;color:var(--faint);letter-spacing:.01em;}
+nav.tabs{display:flex;align-items:center;gap:2px;}
+nav.tabs a{
+  font-size:.86rem;font-weight:500;color:var(--muted);padding:8px 13px;border-radius:7px;
+  transition:color .2s,background .2s;position:relative;white-space:nowrap;
+}
+nav.tabs a:hover{color:var(--ink);background:var(--wash);}
+nav.tabs a.active{color:var(--blue);}
+nav.tabs a.active::after{content:"";position:absolute;left:13px;right:13px;bottom:2px;height:2px;background:var(--blue);border-radius:2px;}
+.nav-cta{margin-left:6px;display:inline-flex;align-items:center;gap:7px;font-size:.84rem;font-weight:600;color:#fff;background:var(--blue);padding:9px 15px;border-radius:8px;box-shadow:0 6px 16px -8px var(--ring);transition:transform .2s var(--ease),background .2s;}
+.nav-cta:hover{background:var(--blue-d);transform:translateY(-1px);}
+.burger{display:none;}
+@media(max-width:860px){
+  nav.tabs a:not(.nav-cta){display:none;}
+  .brand .wm .s{display:none;}
+}
 
-/* the two-part problem */
-.split{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:34px;}
-.split .h{font-family:var(--fd);font-size:1.2rem;font-weight:600;color:var(--ink);margin-bottom:8px;}
-.split p{color:var(--muted);font-size:.98rem;margin:0;}
-@media(max-width:640px){.split{grid-template-columns:1fr;gap:24px;}}
+/* ── hero ── */
+.hero{position:relative;overflow:hidden;padding:clamp(60px,11vh,132px) 0 clamp(40px,6vh,72px);}
+.hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(46rem 30rem at 78% -8%, rgba(63,108,223,.10), transparent 60%),
+    radial-gradient(38rem 26rem at 2% 8%, rgba(15,138,114,.06), transparent 62%);
+}
+.grid-lines{position:absolute;inset:0;z-index:0;opacity:.5;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(70% 60% at 60% 0%,#000,transparent 78%);
+          mask-image:radial-gradient(70% 60% at 60% 0%,#000,transparent 78%);
+}
+.hero .wrap{position:relative;z-index:1;}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--fm);font-size:.74rem;font-weight:500;letter-spacing:.04em;color:var(--muted);margin-bottom:24px;}
+.hero .eyebrow .pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--tx);box-shadow:var(--shadow-sm);}
+.hero .eyebrow .pill b{color:var(--blue);}
+.hero h1{font-size:clamp(2.05rem,5vw,3.55rem);line-height:1.05;letter-spacing:-.022em;max-width:17ch;}
+.hero h1 .hl{color:var(--blue);}
+.hero .sub{margin-top:24px;font-family:var(--fd);font-size:clamp(1.14rem,1.9vw,1.42rem);line-height:1.5;color:var(--muted);max-width:52ch;}
+.hero .sub b{color:var(--ink);font-weight:600;}
+.hero-actions{margin-top:34px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:.94rem;min-height:50px;padding:0 24px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:transform .22s var(--ease),background .22s,border-color .22s,box-shadow .22s;}
+.btn .a{transition:transform .22s var(--ease);}
+.btn:hover .a{transform:translateX(3px);}
+.btn.primary{background:var(--blue);color:#fff;box-shadow:0 10px 24px -10px var(--ring);}
+.btn.primary:hover{background:var(--blue-d);transform:translateY(-2px);}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line-2);box-shadow:var(--shadow-sm);}
+.btn.ghost:hover{border-color:var(--ring);transform:translateY(-2px);}
+.byline{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--faint);}
+.byline .who{display:flex;flex-direction:column;line-height:1.4;}
+.byline .who b{color:var(--ink);font-weight:600;font-family:var(--fd);font-size:1rem;}
+.byline .avatar{width:42px;height:42px;border-radius:10px;background:linear-gradient(140deg,var(--blue),var(--blue-l));color:#fff;display:grid;place-items:center;font-family:var(--fd);font-weight:600;font-size:1.05rem;flex:none;box-shadow:0 4px 10px -4px var(--ring);}
 
-/* the spine */
-.spine{margin-top:30px;display:grid;gap:2px;border:1px solid var(--rule);border-radius:12px;overflow:hidden;}
-.spine .r{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:baseline;background:var(--surface);padding:20px 24px;}
-.spine .r+.r{border-top:1px solid var(--rule);}
-.spine .w{font-family:var(--fd);font-style:italic;font-size:1.1rem;color:var(--blue);white-space:nowrap;}
-.spine .t{color:var(--muted);font-size:.98rem;} .spine .t b{color:var(--ink);}
+/* at-a-glance strip */
+.glance{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);}
+.glance .g{background:var(--surface);padding:20px 22px;}
+.glance .n{font-family:var(--fd);font-size:1.7rem;font-weight:600;color:var(--ink);line-height:1;letter-spacing:-.02em;}
+.glance .n .u{font-size:.9rem;color:var(--blue);font-weight:600;}
+.glance .l{margin-top:9px;font-size:.83rem;color:var(--muted);line-height:1.4;}
+@media(max-width:760px){.glance{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:420px){.glance{grid-template-columns:1fr;}}
 
-/* figure */
-figure{margin:44px auto 0;max-width:940px;}
-figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);}
-figcaption{margin-top:14px;font-size:.9rem;color:var(--muted);line-height:1.55;max-width:70ch;}
-figcaption b{color:var(--ink);font-family:var(--fd);}
-.diagram{background:var(--surface);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow);padding:clamp(20px,4vw,44px);overflow-x:auto;min-height:120px;}
-.mermaid{display:flex;justify-content:center;}
-.mermaid:not([data-processed]){visibility:hidden;}
-.mermaid svg{max-width:100%;height:auto;}
-.mermaid .cluster rect{rx:12px;} .mermaid .node rect,.mermaid .node polygon{rx:8px;}
+/* ── problem section ── */
+.two{margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+@media(max-width:720px){.two{grid-template-columns:1fr;}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 28px 26px;box-shadow:var(--shadow-sm);position:relative;}
+.card .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--blue-wash);color:var(--blue);margin-bottom:16px;}
+.card .ic svg{width:20px;height:20px;}
+.card h3{font-size:1.24rem;margin-bottom:8px;}
+.card p{color:var(--muted);font-size:.96rem;}
+.callout{margin-top:26px;background:linear-gradient(180deg,var(--wash-2),var(--surface));border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:22px 24px;}
+.callout p{color:var(--tx);font-size:.98rem;}
+.callout .tag{font-family:var(--fm);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:8px;}
 
-/* endpoints */
-.ends{margin-top:26px;}
-.end{padding:20px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(140px,.34fr) 1fr;gap:12px 30px;align-items:baseline;}
-.end:last-child{border-bottom:1px solid var(--rule);}
-.end h3{font-size:1.2rem;font-weight:600;} .end.hi h3{color:var(--blue);}
-.end p{color:var(--muted);font-size:.96rem;margin:0;}
-@media(max-width:560px){.end{grid-template-columns:1fr;gap:4px;}}
+/* ── principles ── */
+.principles{margin-top:38px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:860px){.principles{grid-template-columns:1fr;}}
+.pr{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 22px;box-shadow:var(--shadow-sm);transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;}
+.pr:hover{transform:translateY(-3px);border-color:var(--ring);box-shadow:var(--shadow);}
+.pr .num{font-family:var(--fm);font-size:.74rem;font-weight:600;color:var(--blue);letter-spacing:.06em;}
+.pr h4{font-size:1.08rem;margin:12px 0 8px;}
+.pr p{font-size:.9rem;color:var(--muted);line-height:1.55;}
 
-.btn{display:inline-flex;align-items:center;gap:10px;margin-top:30px;font-family:var(--fb);font-weight:600;font-size:.96rem;min-height:52px;padding:0 28px;border-radius:8px;text-decoration:none;background:var(--blue);color:#fff;border:0;cursor:pointer;box-shadow:0 8px 20px -8px var(--ring);transition:transform .25s var(--ease),background .25s;}
-.btn:hover{transform:translateY(-2px);background:var(--blue-d);}
-.btn .a{transition:transform .25s var(--ease);} .btn:hover .a{transform:translateX(3px);}
+/* ── pipeline spine ── */
+.pipe-legend{margin-top:8px;display:flex;flex-wrap:wrap;gap:14px 22px;}
+.pipe-legend .li{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);}
+.pipe-legend .dot{width:11px;height:11px;border-radius:3px;flex:none;}
 
-/* manuscripts */
-.mgrid{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;}
-.paper{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:26px 24px 22px;text-decoration:none;color:var(--tx);box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s;}
-.paper:hover{transform:translateY(-4px);border-color:var(--ring);}
-.paper .kind{font-family:var(--fb);font-size:.72rem;font-weight:600;letter-spacing:.02em;color:var(--blue);margin-bottom:15px;}
-.paper.feat{background:linear-gradient(180deg,oklch(47% .17 258 / .045),var(--surface) 55%);border-color:var(--ring);}
-.paper h3{font-size:1.32rem;line-height:1.16;margin-bottom:10px;color:var(--ink);}
-.paper p{font-size:.92rem;color:var(--muted);flex:1;line-height:1.55;}
-.paper .go{margin-top:20px;font-family:var(--fb);font-weight:600;font-size:.86rem;color:var(--blue);display:flex;gap:7px;align-items:center;}
-.paper .go .a{transition:transform .25s var(--ease);} .paper:hover .go .a{transform:translateX(3px);}
+.spine{margin-top:44px;position:relative;}
+.stage{position:relative;display:grid;grid-template-columns:52px 1fr;gap:clamp(14px,2.5vw,28px);padding-bottom:26px;}
+.rail{position:relative;display:flex;flex-direction:column;align-items:center;}
+.rail::before{content:"";position:absolute;top:36px;bottom:-26px;left:50%;transform:translateX(-50%);width:2px;background:linear-gradient(180deg,var(--line-2),var(--line-2));}
+.stage:last-child .rail::before{display:none;}
+.node{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--fm);font-weight:600;font-size:.92rem;flex:none;z-index:2;background:var(--surface);border:2px solid var(--blue);color:var(--blue);box-shadow:var(--shadow-sm);}
+.node.entry{border-color:var(--blue);background:var(--blue);color:#fff;}
+.node.gate{border-color:var(--amber);color:var(--amber);border-radius:50%;background:var(--amber-wash);}
+.node.term{border-color:var(--ink);background:var(--ink);color:#fff;}
+.node svg{width:20px;height:20px;}
 
-footer{padding:46px var(--edge) 60px;border-top:1px solid var(--rule);background:var(--wash);margin-top:20px;}
-footer .nm{font-family:var(--fd);font-weight:600;font-size:1.2rem;color:var(--ink);}
-footer .af{margin-top:7px;color:var(--faint);font-size:.86rem;}
+.stagebox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow-sm);transition:box-shadow .3s,border-color .3s,transform .3s;}
+.stage:hover .stagebox{box-shadow:var(--shadow);border-color:var(--line-2);}
+.stagebox.gatebox{border-color:#f0dcb8;background:linear-gradient(180deg,var(--amber-wash),var(--surface) 70%);}
+.stagebox .sh{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+.stagebox h3{font-size:1.16rem;}
+.stagebox .step{font-family:var(--fm);font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);}
+.stagebox .gatebox .step,.gatebox .step{color:var(--amber);}
+.stagebox p{margin-top:9px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.stagebox p b{color:var(--tx);}
+.chips{margin-top:15px;display:flex;flex-wrap:wrap;gap:7px;}
+.chip{font-family:var(--fm);font-size:.72rem;font-weight:500;color:var(--tx);background:var(--wash);border:1px solid var(--line);border-radius:7px;padding:5px 9px;line-height:1.2;}
+.chip.blue{color:var(--blue);background:var(--blue-wash);border-color:#d3ddf8;}
+.chip.amber{color:var(--amber);background:var(--amber-wash);border-color:#f0dcb8;}
+.chip.dark{color:#fff;background:var(--ink);border-color:var(--ink);}
+
+/* waves inside investigation */
+.waves{margin-top:15px;display:grid;gap:8px;}
+.wave{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;padding:11px 14px;background:var(--wash-2);border:1px solid var(--line);border-radius:10px;}
+.wave .wn{font-family:var(--fm);font-size:.72rem;font-weight:600;color:var(--blue);white-space:nowrap;}
+.wave .wt{font-size:.87rem;color:var(--muted);}
+.wave .wt b{color:var(--ink);}
+
+/* endpoints branch */
+.endpoints{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+@media(max-width:640px){.endpoints{grid-template-columns:1fr;}}
+.ep{border:1px solid var(--line);border-radius:12px;padding:16px 16px 15px;background:var(--surface);}
+.ep .lab{display:flex;align-items:center;gap:8px;font-family:var(--fm);font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;}
+.ep .lab .sq{width:9px;height:9px;border-radius:2px;flex:none;}
+.ep h4{font-size:1.02rem;margin-bottom:5px;}
+.ep p{font-size:.85rem;color:var(--muted);line-height:1.5;}
+.ep.mech{border-top:3px solid var(--green);} .ep.mech .lab{color:var(--green);} .ep.mech .sq{background:var(--green);}
+.ep.lead{border-top:3px solid var(--blue);} .ep.lead .lab{color:var(--blue);} .ep.lead .sq{background:var(--blue);}
+.ep.null{border-top:3px solid var(--amber);} .ep.null .lab{color:var(--amber);} .ep.null .sq{background:var(--amber);}
+
+@media(max-width:560px){
+  .stage{grid-template-columns:40px 1fr;gap:12px;}
+  .node{width:38px;height:38px;border-radius:10px;font-size:.82rem;}
+  .rail::before{top:32px;}
+}
+
+/* ── evidence layer ── */
+.ev-grid{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media(max-width:900px){.ev-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.ev-grid{grid-template-columns:1fr;}}
+.ev{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;box-shadow:var(--shadow-sm);}
+.ev .cat{display:flex;align-items:center;gap:9px;margin-bottom:13px;}
+.ev .cat .d{width:9px;height:9px;border-radius:50%;flex:none;background:var(--blue);}
+.ev .cat h4{font-size:.98rem;}
+.ev .src{display:flex;flex-wrap:wrap;gap:6px;}
+.ev .src span{font-family:var(--fm);font-size:.71rem;color:var(--tx);background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:4px 8px;}
+.ev.mech-ext{border-color:#f0dcb8;background:linear-gradient(180deg,var(--amber-wash),var(--surface) 65%);}
+.ev.mech-ext .cat .d{background:var(--amber);}
+.ev.mech-ext .src span{border-color:#f0dcb8;background:#fdf6e9;}
+
+/* ── governance grid ── */
+.gov{margin-top:38px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+@media(max-width:760px){.gov{grid-template-columns:1fr;}}
+.gv{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow-sm);}
+.gv .risk{padding:18px 20px;background:var(--wash-2);border-right:1px solid var(--line);}
+.gv .fix{padding:18px 20px;}
+.gv .risk .h{display:flex;align-items:center;gap:8px;font-size:1rem;font-family:var(--fd);font-weight:600;color:var(--ink);margin-bottom:6px;}
+.gv .risk .h .x{width:18px;height:18px;border-radius:50%;background:#f4e0e0;color:#b4483f;display:grid;place-items:center;font-size:.7rem;font-weight:700;flex:none;}
+.gv .risk p{font-size:.85rem;color:var(--muted);line-height:1.5;}
+.gv .fix .h{display:flex;align-items:center;gap:8px;font-family:var(--fm);font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:6px;}
+.gv .fix .h .c{width:18px;height:18px;border-radius:50%;background:#dcefe2;color:var(--green);display:grid;place-items:center;font-size:.72rem;font-weight:700;flex:none;}
+.gv .fix p{font-size:.86rem;color:var(--tx);line-height:1.5;}
+@media(max-width:440px){.gv{grid-template-columns:1fr;}.gv .risk{border-right:0;border-bottom:1px solid var(--line);}}
+
+/* ── papers ── */
+.mgrid{margin-top:38px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+@media(max-width:760px){.mgrid{grid-template-columns:1fr;}}
+.paper{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px;color:var(--tx);box-shadow:var(--shadow-sm);transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;position:relative;overflow:hidden;}
+.paper:hover{transform:translateY(-4px);border-color:var(--ring);box-shadow:var(--shadow-lg);}
+.paper .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.paper .kind{font-family:var(--fm);font-size:.7rem;font-weight:600;letter-spacing:.03em;color:var(--muted);}
+.paper .badge{font-family:var(--fm);font-size:.66rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:999px;white-space:nowrap;}
+.badge.mech{background:#dcefe2;color:var(--green);}
+.badge.lead{background:var(--blue-wash);color:var(--blue);}
+.badge.null{background:var(--amber-wash);color:var(--amber);}
+.badge.meta{background:var(--wash);color:var(--muted);}
+.paper h3{font-size:1.2rem;line-height:1.18;margin-bottom:10px;color:var(--ink);}
+.paper p{font-size:.9rem;color:var(--muted);flex:1;line-height:1.55;}
+.paper .genes{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;}
+.paper .genes span{font-family:var(--fm);font-size:.72rem;font-weight:500;color:var(--blue);background:var(--blue-wash);border:1px solid #d3ddf8;border-radius:6px;padding:3px 8px;}
+.paper .go{margin-top:18px;font-weight:600;font-size:.86rem;color:var(--blue);display:flex;gap:7px;align-items:center;}
+.paper .go .a{transition:transform .22s var(--ease);}.paper:hover .go .a{transform:translateX(3px);}
+.paper.feat{grid-column:1/-1;flex-direction:row;gap:30px;align-items:center;background:linear-gradient(120deg,var(--blue-wash),var(--surface) 55%);border-color:#d3ddf8;}
+.paper.feat .fbody{flex:1;}
+.paper.feat .fart{flex:none;width:150px;height:150px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow-sm);}
+@media(max-width:640px){.paper.feat{flex-direction:column;align-items:flex-start;gap:20px;}.paper.feat .fart{display:none;}}
+.note{margin-top:26px;font-size:.85rem;color:var(--faint);max-width:72ch;line-height:1.55;}
+
+/* ── poster / qr band ── */
+.qrband{margin-top:44px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--ink);border-radius:18px;padding:28px 32px;color:#e8ecf6;box-shadow:var(--shadow-lg);}
+.qrband .q{width:118px;height:118px;background:#fff;border-radius:12px;padding:10px;flex:none;}
+.qrband .q img{display:block;width:100%;height:100%;}
+.qrband h3{color:#fff;font-size:1.3rem;margin-bottom:6px;}
+.qrband p{color:#aeb8ce;font-size:.92rem;max-width:52ch;}
+.qrband .u{font-family:var(--fm);font-size:.82rem;color:#8fb0ff;margin-top:10px;word-break:break-all;}
+@media(max-width:560px){.qrband{grid-template-columns:1fr;text-align:center;justify-items:center;}}
+
+/* ── footer ── */
+footer{padding:52px var(--edge) 60px;border-top:1px solid var(--line);background:var(--surface);margin-top:8px;}
+footer .fwrap{max-width:var(--maxw);margin:0 auto;display:flex;flex-wrap:wrap;gap:26px 40px;justify-content:space-between;align-items:flex-start;}
+footer .nm{font-family:var(--fd);font-weight:600;font-size:1.22rem;color:var(--ink);}
+footer .af{margin-top:8px;color:var(--muted);font-size:.9rem;max-width:44ch;}
+footer .fnav{display:flex;flex-direction:column;gap:8px;}
+footer .fnav a{font-size:.9rem;color:var(--muted);}
+footer .fnav a:hover{color:var(--blue);}
+footer .fh{font-family:var(--fm);font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;}
+footer .base{max-width:var(--maxw);margin:32px auto 0;padding-top:22px;border-top:1px solid var(--line);font-size:.82rem;color:var(--faint);display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;}
 </style>
 </head>
 <body>
 <div id="bar"></div>
-<header>
-  <a class="brand" href="#overview" data-tab="overview">
-    <svg class="mark" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="8" fill="oklch(47% 0.17 258)"/><path d="M8 30 L30 8" stroke="#fff" stroke-width="3.5"/><circle cx="29" cy="29" r="4" fill="oklch(74% 0.15 68)"/></svg>
-    <span class="wm">Graph-Based Discovery <b>· Vanhamel</b></span>
+
+<header id="hdr">
+  <a class="brand" href="#top" aria-label="Home">
+    <svg class="mark" viewBox="0 0 38 38" aria-hidden="true">
+      <rect width="38" height="38" rx="9" fill="#2a54c6"/>
+      <circle cx="11" cy="12" r="3" fill="#fff"/>
+      <circle cx="27" cy="10" r="2.4" fill="#8fb0ff"/>
+      <circle cx="26" cy="27" r="3" fill="#f2b64d"/>
+      <circle cx="13" cy="27" r="2.2" fill="#8fb0ff"/>
+      <path d="M11 12 L27 10 M11 12 L13 27 M27 10 L26 27 M13 27 L26 27 M11 12 L26 27" stroke="#fff" stroke-width="1.3" stroke-opacity=".7"/>
+    </svg>
+    <span class="wm">
+      <span class="t">Graph Discovery</span>
+      <span class="s">Vanhamel · UGent BioBix</span>
+    </span>
   </a>
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-tab="overview" aria-selected="true">Overview</button>
-    <button class="tab" role="tab" data-tab="manuscripts" aria-selected="false">Manuscripts</button>
-  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#problem">Problem</a>
+    <a href="#method">Method</a>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#governance">Governance</a>
+    <a href="#papers">Papers</a>
+    <a class="nav-cta" href="#papers">Read the manuscripts <span aria-hidden="true">→</span></a>
+  </nav>
 </header>
 
-<!-- ══════ OVERVIEW ══════ -->
-<main id="overview" class="panel on" role="tabpanel">
-<div class="wrap">
+<!-- ══════════ HERO ══════════ -->
+<div id="top"></div>
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="grid-lines"></div>
+  <div class="wrap">
+    <div class="eyebrow">
+      <span class="pill">Ghent University · <b>BioBix</b></span>
+      <span class="pill">Van Criekinge Lab</span>
+      <span class="pill">Poster companion</span>
+    </div>
+    <h1>AI-augmented, <span class="hl">graph-based</span> gene discovery for unsolved Mendelian diseases</h1>
+    <p class="sub">A governed multi-agent pipeline that reanalyses unsolved <b>OMIM</b> phenotypes — it reads the public evidence a case is scattered across, and <b>argues its way to a testable answer</b> instead of guessing one.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#pipeline">See how it works <span class="a" aria-hidden="true">→</span></a>
+      <a class="btn ghost" href="#papers">Read the manuscripts</a>
+    </div>
+    <div class="byline">
+      <span class="avatar" aria-hidden="true">NV</span>
+      <span class="who">
+        <b>Niel Vanhamel</b>
+        <span>Ghent University (UGent) · BioBix, Van Criekinge Lab</span>
+      </span>
+    </div>
 
-  <section class="hero">
-    <div class="eyebrow">Ghent University · BioBix · ISMB</div>
-    <h1>AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases</h1>
-    <p class="sub">A governed multi-agent pipeline for disease-level reanalysis of unsolved OMIM phenotypes.</p>
-    <p class="byline"><b>Niel Vanhamel</b> — with a computational pipeline that reads the public evidence a case is scattered across, and argues its way to a testable answer.</p>
-  </section>
-</div>
-<div class="rule"></div>
-<div class="wrap">
+    <div class="glance">
+      <div class="g rv"><div class="n">~50<span class="u">%</span></div><div class="l">of recognised Mendelian disease genes remain unresolved</div></div>
+      <div class="g rv d1"><div class="n">6</div><div class="l">linked pipeline modules, framing to manuscript</div></div>
+      <div class="g rv d2"><div class="n">5</div><div class="l">investigation waves guarded by an independent audit</div></div>
+      <div class="g rv d3"><div class="n">3</div><div class="l">honest endpoints — including a reportable null</div></div>
+    </div>
+  </div>
+</section>
 
-  <!-- ACT I -->
-  <section>
-    <div class="col">
+<div class="divider"></div>
+
+<!-- ══════════ PROBLEM ══════════ -->
+<section id="problem">
+  <div class="wrap">
+    <div class="readable">
       <div class="kicker rv">The problem</div>
-      <h2 class="rv">Why half of Mendelian diseases stay unsolved.</h2>
-      <p class="big rv">It is rarely that the evidence doesn't exist. It is that no one can hold all of it at once.</p>
+      <h2 class="head rv">Why half of Mendelian diseases stay unsolved</h2>
+      <p class="lede rv">It is rarely that the evidence doesn't exist. It is that no one can hold all of it at once.</p>
     </div>
-    <div class="split rv">
-      <div><div class="h">The evidence is scattered</div><p>For a single unsolved disease, the decisive facts are spread across OMIM, HPO, the literature, model-organism databases, expression atlases, regulatory maps, and variant resources. Each clue lives in a different silo; connecting them by hand is slow, and the negative results are never written down.</p></div>
-      <div><div class="h">Ranking is too blunt</div><p>Most tools compress the question into a ranked gene list. That is useful for triage — but insufficient when the real explanation is a non-coding lesion, a two-gene architecture, a historically lumped label, or the honest conclusion that no single gene fits.</p></div>
-    </div>
-    <div class="col"><p class="rv">Large language model agents can finally read and reason across all of that at once. But turned loose, they anchor on a first guess, collect shallow support, and force an answer — the failure modes that make an automated result untrustworthy.</p></div>
-  </section>
-</div>
-<div class="rule"></div>
-<div class="wrap">
-
-  <!-- ACT II -->
-  <section>
-    <div class="col">
-      <div class="kicker rv">The method</div>
-      <h2 class="rv">Make the rigor part of the architecture — not the prompt.</h2>
-      <p class="rv lead-in">The pipeline lets agents reason, but constrains <em>when</em> they reason, what evidence they must see, and when a conclusion is allowed. Three commitments carry the whole design:</p>
-      <div class="spine rv">
-        <div class="r"><span class="w">Breadth first</span><span class="t">A broad, reproducible candidate net — built by walking curated biological graphs, and widened by mechanism reasoning that reaches genes <b>no association signal</b> connects to the disease.</span></div>
-        <div class="r"><span class="w">Skepticism next</span><span class="t">Context-isolated specialists <b>challenge</b> the leading hypothesis — blind-spot search, adversarial stress tests, discriminative review — rather than voting it up.</span></div>
-        <div class="r"><span class="w">Honesty last</span><span class="t">An independent audit blocks shallow closure before synthesis, and an <b>honest null</b> is a permitted, reportable endpoint.</span></div>
+    <div class="two">
+      <div class="card rv">
+        <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M5 8v3a2 2 0 002 2h10a2 2 0 002-2V8M12 13v3"/></svg></div>
+        <h3>The evidence is scattered</h3>
+        <p>For one unsolved disease the decisive facts sit in different silos — OMIM, HPO, the literature, model-organism databases, expression atlases, regulatory maps, and variant resources. Connecting them by hand is slow, and the negative results are never written down.</p>
+      </div>
+      <div class="card rv d1">
+        <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18h4V9H4zM10 18h4V4h-4zM16 18h4v-6h-4z"/></svg></div>
+        <h3>Ranking is too blunt</h3>
+        <p>Most tools compress the question into a ranked gene list. Useful for triage — but insufficient when the real answer is a non-coding lesion, a digenic architecture, a historically lumped label, or the honest conclusion that no single gene fits.</p>
       </div>
     </div>
-    <figure class="rv">
-      <div class="diagram"><pre class="mermaid">
-flowchart TD
-  M(["Disease manifest"]):::term --&gt; B
-  subgraph CE [Candidate entry]
-  direction TB
-    B["Broad graph sweep"]:::entry --&gt; T["Weighted triage"]:::entry
-    T --&gt; S["Agentic screen + mechanism reasoning"]:::mech
-  end
-  S --&gt; W1
-  subgraph IN [Agentic investigation]
-  direction TB
-    W1["Wave 1 · candidate assessment"]:::wave --&gt; W2["Wave 2 · blind spots + stress-test"]:::wave
-    W2 --&gt; W3["Wave 3 · evidence execution"]:::wave
-    W3 --&gt; W4["Wave 4 · discriminative review"]:::wave
-  end
-  W4 --&gt; A{"Independent audit"}:::gate
-  A --&gt; W5["Wave 5 · mechanistic synthesis"]:::wave
-  W5 --&gt; R(["Manuscript"]):::term
-  classDef term fill:#1e3c9c,color:#ffffff,stroke-width:0px;
-  classDef entry fill:#3459c6,color:#ffffff,stroke-width:0px;
-  classDef mech fill:#e69f00,color:#2a1e00,stroke-width:0px;
-  classDef wave fill:#eef2fb,stroke:#cdd9f2,color:#22345f;
-  classDef gate fill:#ffffff,stroke:#1e3c9c,color:#1e3c9c;
-  style CE fill:#fbfcfe,stroke:#e6ebf7,color:#5b647d
-  style IN fill:#fbfcfe,stroke:#e6ebf7,color:#5b647d
-      </pre></div>
-      <figcaption><b>The pipeline.</b> A disease-first manifest frames the question; a broad candidate-entry layer feeds context-isolated specialist agents; mechanism-specific evidence, independent audit, and mechanistic synthesis follow — each stage narrowing the pool while preserved exclusions travel forward.</figcaption>
-    </figure>
-    <div class="col">
-      <p class="rv" style="margin-top:40px">The product is not only a nominated gene. It is an auditable argument: what was considered, what was excluded and why, what remains uncertain, and the single experiment that would decide. Every case ends in one of three honest ways.</p>
-      <div class="ends rv">
-        <div class="end"><h3>A mechanism</h3><p>A lead that survives every stage, with a causal chain to match.</p></div>
-        <div class="end"><h3>A plausible lead</h3><p>A promising direction, its residual uncertainty stated rather than hidden.</p></div>
-        <div class="end hi"><h3>An honest null</h3><p>A well-argued "not yet" — a reusable negative that saves the next team the same work.</p></div>
+    <div class="callout rv">
+      <div class="tag">And the obvious fix has its own failure mode</div>
+      <p>Large language model agents can finally read and reason across all of it at once. But turned loose, they <strong>anchor on a first guess, collect shallow support, and force an answer</strong> — exactly the behaviours that make an automated result untrustworthy for science.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ METHOD / PRINCIPLES ══════════ -->
+<section id="method">
+  <div class="wrap">
+    <div class="readable">
+      <div class="kicker rv">The idea</div>
+      <h2 class="head rv">Make the rigor part of the architecture — not the prompt</h2>
+      <p class="copy rv">Agents are allowed to reason, but the pipeline decides <em>when</em> they reason, what evidence they must see before they may conclude, where their outputs are written, and when a conclusion is allowed at all. Gates, hooks, file-backed state, and validators — not an instruction in a prompt — determine whether a run is complete.</p>
+    </div>
+    <div class="principles">
+      <div class="pr rv"><div class="num">01 · Disease-first</div><h4>Frame before you nominate</h4><p>A disease manifest — OMIM entity, HPO axes, tissues, inheritance, mechanism priors — is written before any candidate list can become the frame. An explicit anti-anchoring step.</p></div>
+      <div class="pr rv d1"><div class="num">02 · Breadth first</div><h4>A reproducible wide net</h4><p>Deterministic generators traverse curated biological graphs first; agents then critique and narrow that net rather than inventing candidates from memory.</p></div>
+      <div class="pr rv d2"><div class="num">03 · Reach the dark genes</div><h4>Mechanism reasoning arm</h4><p>A narrow agentic arm names candidates that <em>no association edge</em> connects to the disease — an obligate subunit a graph traversal can never reach.</p></div>
+      <div class="pr rv d1"><div class="num">04 · Pressure, not votes</div><h4>Adversarial specialists</h4><p>Context-isolated agents challenge the leading hypothesis — blind-spot search, stress tests, discriminative review — instead of reinforcing it.</p></div>
+      <div class="pr rv d2"><div class="num">05 · Evidence follows mechanism</div><h4>Dispatch by hypothesis</h4><p>A coding, cis-regulatory, lncRNA, position-effect, de novo, or digenic model each triggers its own evidence dimensions — not one generic checklist.</p></div>
+      <div class="pr rv d3"><div class="num">06 · Honest abstention</div><h4>A null is a real result</h4><p>The system is not built to force a gene. A well-argued "not yet" — with a durable exclusion ledger — is a permitted, reusable scientific output.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ PIPELINE ══════════ -->
+<section id="pipeline">
+  <div class="wrap">
+    <div class="readable">
+      <div class="kicker rv">The pipeline</div>
+      <h2 class="head rv">One disease question, moved through six governed modules</h2>
+      <p class="copy dim rv">Each stage narrows the candidate pool while preserving provenance — what was considered, what was excluded, and why. Follow it top to bottom.</p>
+    </div>
+    <div class="pipe-legend rv" style="margin-top:24px">
+      <div class="li"><span class="dot" style="background:var(--blue)"></span> Deterministic / graph-based</div>
+      <div class="li"><span class="dot" style="background:var(--amber)"></span> Agentic reasoning &amp; audit</div>
+      <div class="li"><span class="dot" style="background:var(--ink)"></span> Framing &amp; output</div>
+    </div>
+
+    <div class="spine">
+      <!-- 0 framing -->
+      <div class="stage rv">
+        <div class="rail"><div class="node term" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 4h9l3 3v13H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></div></div>
+        <div class="stagebox">
+          <div class="sh"><h3>Disease framing</h3><span class="step">Module 0 · manifest</span></div>
+          <p>The input is an OMIM entity. Before candidates can shape anything, the pipeline writes a <b>disease manifest</b>: the phenotype axes that a true answer must explain, the primary tissues and cell types, the inheritance model, and mechanism-class priors. It separates the <em>discriminating</em> axis from the broad label — isolated glycinuria rather than generalised aminoaciduria, enteric-neuron failure rather than "achalasia".</p>
+          <div class="chips">
+            <span class="chip blue">OMIM</span><span class="chip blue">HPO axes</span><span class="chip">primary tissues</span><span class="chip">inheritance model</span><span class="chip">mechanism priors</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1 candidate entry -->
+      <div class="stage rv">
+        <div class="rail"><div class="node entry" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M8 7l2.5 3.5M16 7l-2.5 3.5M8 17l2.5-3.5M16 17l-2.5-3.5"/></svg></div></div>
+        <div class="stagebox">
+          <div class="sh"><h3>Candidate entry — the broad front end</h3><span class="step">Module 1 · breadth</span></div>
+          <p>A broad, reproducible net built by <b>deterministic traversal and similarity over curated biological graphs</b> — the interaction network, pathway and gene-family graphs, the enhancer–gene bipartite graph, and information-content-weighted overlap on the HPO ontology. A bounded agentic layer then triages, criticises completeness, and runs the mechanism-reasoning recovery arm for <b>dark candidates</b> no edge can reach.</p>
+          <div class="chips">
+            <span class="chip blue">published recall</span><span class="chip blue">paralogy</span><span class="chip blue">Reactome / GO co-membership</span><span class="chip blue">STRING PPI</span><span class="chip blue">shared regulation</span><span class="chip blue">MGI / IMPC / HPO convergence</span><span class="chip blue">constraint + expression</span><span class="chip amber">mechanism-reasoning arm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- convergence -->
+      <div class="stage rv">
+        <div class="rail"><div class="node" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h7l5 10h4M4 17h7"/><circle cx="19" cy="7" r="1.6"/></svg></div></div>
+        <div class="stagebox">
+          <div class="sh"><h3>Convergence &amp; pool formation</h3><span class="step">Anti-tunnel-vision check</span></div>
+          <p>The manifest is compared against candidate-entry output, distinguishing biology confirmed by both layers, funnel-only candidates, expectation-only gaps, and completeness-critic catches. This prevents the front end from being treated as exhaustive — and prevents early expectations from escaping later challenge.</p>
+        </div>
+      </div>
+
+      <!-- investigation waves -->
+      <div class="stage rv">
+        <div class="rail"><div class="node entry" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12c3-5 5-5 8 0s5 5 8 0"/><path d="M3 17c3-5 5-5 8 0s5 5 8 0" opacity=".5"/></svg></div></div>
+        <div class="stagebox">
+          <div class="sh"><h3>Agentic investigation</h3><span class="step">Module 2 · waves 1–4</span></div>
+          <p>Context-isolated specialists apply <b>different scientific pressures to the same question</b>. Each agent returns a file-backed artifact; the orchestrator sequences but cannot silently overwrite them.</p>
+          <div class="waves">
+            <div class="wave"><span class="wn">Wave 1</span><span class="wt"><b>Candidate assessment</b> — a comparable first-pass on mechanism, expression, constraint, animal models, literature, and regulatory landscape.</span></div>
+            <div class="wave"><span class="wn">Wave 2</span><span class="wt"><b>Blind spots + stress test</b> — uncovered phenotype axes and non-coding gaps surfaced; the leading hypothesis assumed over-favoured and attacked.</span></div>
+            <div class="wave"><span class="wn">Wave 3</span><span class="wt"><b>Evidence execution</b> — mechanism-class dispatch runs the right dimensions, and distinguishes absence of data from infrastructure failure.</span></div>
+            <div class="wave"><span class="wn">Wave 4</span><span class="wt"><b>Discriminative review</b> — which features are distinctive, which evidence is non-specific, which alternatives still survive.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- audit gate -->
+      <div class="stage rv">
+        <div class="rail"><div class="node gate" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M9 12l2 2 4-4"/></svg></div></div>
+        <div class="stagebox gatebox">
+          <div class="sh"><h3>Independent audit</h3><span class="step">Refusal-to-close gate</span></div>
+          <p>Before any interpretation, an auditor assesses coverage, evidence depth, failed dimensions, and unresolved gaps. It can pass, route gaps back, request recovery, or <b>block shallow closure</b>. A report cannot be written until the required artifacts exist — this is a gate, not a copy-editing pass.</p>
+        </div>
+      </div>
+
+      <!-- synthesis -->
+      <div class="stage rv">
+        <div class="rail"><div class="node entry" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="18" cy="17" r="2.2"/><path d="M8 11l8-3M8 13l8 3"/></svg></div></div>
+        <div class="stagebox">
+          <div class="sh"><h3>Mechanistic synthesis</h3><span class="step">Module 3 · wave 5</span></div>
+          <p>Only <em>after</em> evidence and audit: interpreters build causal chains, deep resource exhausters test those chains against public data, and an integrative synthesizer assembles confidence trajectories and residual uncertainty. Mechanism is written last, not first.</p>
+        </div>
+      </div>
+
+      <!-- output + endpoints -->
+      <div class="stage rv">
+        <div class="rail"><div class="node term" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12l2 2 4-4M9 17h6"/></svg></div></div>
+        <div class="stagebox">
+          <div class="sh"><h3>Ledger &amp; manuscript — every case ends honestly</h3><span class="step">Module 4 · output</span></div>
+          <p>The output is assembled from artifacts, not conversational memory: an <b>auditable argument</b> — what was considered, what was excluded and why, what remains uncertain, and the single experiment that would decide. Each run resolves to one of three valid endpoints.</p>
+          <div class="endpoints">
+            <div class="ep mech"><div class="lab"><span class="sq"></span>Mechanism</div><h4>A causal model</h4><p>A lead that survives every stage, with a causal chain to match.</p></div>
+            <div class="ep lead"><div class="lab"><span class="sq"></span>Plausible lead</div><h4>Uncertainty stated</h4><p>A promising direction with its residual uncertainty shown, not hidden.</p></div>
+            <div class="ep null"><div class="lab"><span class="sq"></span>Honest null</div><h4>A reusable negative</h4><p>A well-argued "not yet" that saves the next team the same work.</p></div>
+          </div>
+        </div>
       </div>
     </div>
-  </section>
-</div>
-<div class="rule"></div>
-<div class="wrap">
+  </div>
+</section>
 
-  <!-- ACT III -->
-  <section>
-    <div class="col">
+<div class="divider"></div>
+
+<!-- ══════════ EVIDENCE LAYER ══════════ -->
+<section id="evidence">
+  <div class="wrap">
+    <div class="readable">
+      <div class="kicker rv">The evidence layer</div>
+      <h2 class="head rv">The public resources behind every run</h2>
+      <p class="copy dim rv">Universal dimensions run for every candidate; mechanism-specific dispatch adds resources only when a hypothesis warrants them — recording a ready-to-submit script rather than mock data when infrastructure is unavailable.</p>
+    </div>
+    <div class="ev-grid">
+      <div class="ev rv"><div class="cat"><span class="d"></span><h4>Disease &amp; phenotype</h4></div><div class="src"><span>OMIM</span><span>HPO</span><span>clinical reports</span></div></div>
+      <div class="ev rv d1"><div class="cat"><span class="d"></span><h4>Biological relationships</h4></div><div class="src"><span>STRING</span><span>Reactome</span><span>GO</span><span>paralogy</span></div></div>
+      <div class="ev rv d2"><div class="cat"><span class="d"></span><h4>Phenotype convergence</h4></div><div class="src"><span>MGI</span><span>IMPC</span><span>HPO overlap</span></div></div>
+      <div class="ev rv"><div class="cat"><span class="d"></span><h4>Variation, constraint &amp; expression</h4></div><div class="src"><span>gnomAD constraint</span><span>expression atlases</span><span>single-cell context</span></div></div>
+      <div class="ev mech-ext rv d1"><div class="cat"><span class="d"></span><h4>Regulatory &amp; non-coding</h4></div><div class="src"><span>cCREs</span><span>ChromHMM / Roadmap</span><span>enhancer–gene</span><span>Hi-C / TAD</span><span>eQTL / pQTL</span></div></div>
+      <div class="ev mech-ext rv d2"><div class="cat"><span class="d"></span><h4>Functional prediction</h4></div><div class="src"><span>in-silico mutagenesis</span><span>RNA-FM</span><span>RNAfold</span><span>miRNA targeting</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ GOVERNANCE ══════════ -->
+<section id="governance">
+  <div class="wrap">
+    <div class="readable">
+      <div class="kicker rv">Governance</div>
+      <h2 class="head rv">The failure modes of long-running agents — and the structural fix for each</h2>
+      <p class="copy dim rv">A companion paper characterises how a multi-agent reasoner misbehaves. Every known behaviour is met by a mechanism in the architecture, not a plea in a prompt.</p>
+    </div>
+    <div class="gov">
+      <div class="gv rv"><div class="risk"><div class="h"><span class="x">!</span>Anchoring</div><p>Locking onto a first guess and re-anchoring downstream.</p></div><div class="fix"><div class="h"><span class="c">✓</span>Countermeasure</div><p>Disease manifest is fixed <em>before</em> any candidate list exists.</p></div></div>
+      <div class="gv rv d1"><div class="risk"><div class="h"><span class="x">!</span>Tunnel vision</div><p>Treating the first candidate pool as the whole space.</p></div><div class="fix"><div class="h"><span class="c">✓</span>Countermeasure</div><p>Convergence table + a dedicated blind-spots agent that promotes leads back in.</p></div></div>
+      <div class="gv rv"><div class="risk"><div class="h"><span class="x">!</span>Shallow evidence</div><p>Confidence built from many weak, non-specific facts.</p></div><div class="fix"><div class="h"><span class="c">✓</span>Countermeasure</div><p>Mechanism-class dispatch + stress test against confidence-by-accumulation.</p></div></div>
+      <div class="gv rv d1"><div class="risk"><div class="h"><span class="x">!</span>Premature closure</div><p>Declaring done because the narrative reads well.</p></div><div class="fix"><div class="h"><span class="c">✓</span>Countermeasure</div><p>Checkpoint gates and report-write hooks block output until artifacts exist.</p></div></div>
+      <div class="gv rv"><div class="risk"><div class="h"><span class="x">!</span>Role collapse</div><p>The orchestrator quietly rewriting a specialist's output.</p></div><div class="fix"><div class="h"><span class="c">✓</span>Countermeasure</div><p>Protected agent-file paths and SubagentStop validation.</p></div></div>
+      <div class="gv rv d1"><div class="risk"><div class="h"><span class="x">!</span>Panel echo</div><p>Same-model agents reinforcing one answer without independent work.</p></div><div class="fix"><div class="h"><span class="c">✓</span>Countermeasure</div><p>Isolated contexts and assigned adversarial roles remove the social channel.</p></div></div>
+      <div class="gv rv"><div class="risk"><div class="h"><span class="x">!</span>Refusal to abstain</div><p>Manufacturing a positive despite negative evidence.</p></div><div class="fix"><div class="h"><span class="c">✓</span>Countermeasure</div><p>Honest nulls and residual uncertainty are first-class, ledgered outputs.</p></div></div>
+      <div class="gv rv d1"><div class="risk"><div class="h"><span class="x">!</span>Impatience</div><p>The orchestrator rushing to synthesis under time pressure.</p></div><div class="fix"><div class="h"><span class="c">✓</span>Countermeasure</div><p>Evidence-before-mechanism ordering; synthesis gated behind the auditor.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════ PAPERS ══════════ -->
+<section id="papers">
+  <div class="wrap">
+    <div class="readable">
       <div class="kicker rv">The proof</div>
-      <h2 class="rv">It has already written real papers — across real diseases.</h2>
-      <p class="rv">The clearest evidence that the approach generalises is that it has produced standalone manuscripts spanning every endpoint type: a mechanistic lead, a reclassification, an honest null, plus the methods and governance papers. Not one lucky case — a range of them.</p>
-      <button class="btn rv" type="button" data-tab="manuscripts">Read the manuscripts <span class="a">→</span></button>
+      <h2 class="head rv">It has already written real papers — across real diseases</h2>
+      <p class="copy rv">The clearest evidence that the approach generalises: it has produced standalone, submission-shaped manuscripts spanning every endpoint type — a mechanistic reclassification, a plausible lead, an honest null — plus the methods and governance papers. Not one lucky case, a range of them.</p>
     </div>
-  </section>
-</div>
-</main>
-
-<!-- ══════ MANUSCRIPTS ══════ -->
-<main id="manuscripts" class="panel" role="tabpanel">
-<div class="wrap">
-  <section class="hero" style="padding-bottom:0">
-    <div class="eyebrow">Generated outputs</div>
-    <h1 style="font-size:clamp(1.9rem,4vw,3rem)">Papers the pipeline has written.</h1>
-    <p class="sub">Each completed run emits a standalone, submission-shaped manuscript — figures, references, and an exclusion ledger included. These are real outputs, not templates.</p>
-  </section>
-  <section style="padding-top:34px">
     <div class="mgrid">
-      <a class="paper feat" href="papers/methods.pdf" target="_blank" rel="noopener">
-        <div class="kind">Methods · the pipeline</div>
-        <h3>AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases</h3>
-        <p>The full architecture — governed agents, graph-based candidate entry, mechanism reasoning, and the public-resource breadth behind every run.</p>
-        <span class="go">Read PDF <span class="a">→</span></span>
+      <a class="paper feat rv" href="papers/methods.pdf" target="_blank" rel="noopener">
+        <div class="fbody">
+          <div class="top"><span class="kind">Methods · the full architecture</span><span class="badge meta">Method</span></div>
+          <h3>A governed agentic pipeline for mechanistic reanalysis of unsolved Mendelian disease</h3>
+          <p>The complete design — governed agents, graph-based candidate entry, mechanism reasoning, evidence dispatch, audit, and the public-resource breadth behind every run.</p>
+          <span class="go">Read PDF <span class="a" aria-hidden="true">→</span></span>
+        </div>
+        <div class="fart" aria-hidden="true">
+          <svg width="86" height="86" viewBox="0 0 86 86" fill="none">
+            <circle cx="20" cy="20" r="6" fill="#2a54c6"/><circle cx="66" cy="16" r="4.5" fill="#8fb0ff"/>
+            <circle cx="70" cy="52" r="6" fill="#c9821b"/><circle cx="24" cy="62" r="4.5" fill="#8fb0ff"/>
+            <circle cx="46" cy="40" r="5.5" fill="#1f8a53"/>
+            <path d="M20 20L46 40M66 16L46 40M70 52L46 40M24 62L46 40M20 20L24 62" stroke="#2a54c6" stroke-width="1.5" stroke-opacity=".45"/>
+          </svg>
+        </div>
       </a>
-      <a class="paper" href="papers/omim208300_chylous_ascites.pdf" target="_blank" rel="noopener">
-        <div class="kind">OMIM 208300 · plausible lead</div>
-        <h3>Congenital Chylous Ascites</h3>
-        <p>A lymphatic-development mechanism surfaced and argued, with its residual uncertainty stated rather than hidden.</p>
-        <span class="go">Read PDF <span class="a">→</span></span>
+
+      <a class="paper rv" href="papers/omim200400_achalasia.pdf" target="_blank" rel="noopener">
+        <div class="top"><span class="kind">OMIM 200400</span><span class="badge mech">Reclassification</span></div>
+        <h3>Familial esophageal achalasia</h3>
+        <p>Resolved as a multi-mechanism Mendelian disease: proven recessive causes span the nitrergic-relaxation and neurotrophic-survival axes of one inhibitory motor neuron — including a candidate no association method would have ranked.</p>
+        <div class="genes"><span>NOS1</span><span>IRAG1 / MRVI1</span><span>CRLF1</span><span>GUCY1B1</span></div>
+        <span class="go">Read PDF <span class="a" aria-hidden="true">→</span></span>
       </a>
-      <a class="paper" href="papers/omim138070_glucoglycinuria.pdf" target="_blank" rel="noopener">
-        <div class="kind">OMIM 138070 · honest null</div>
+
+      <a class="paper rv d1" href="papers/omim208300_chylous_ascites.pdf" target="_blank" rel="noopener">
+        <div class="top"><span class="kind">OMIM 208300</span><span class="badge lead">Plausible lead</span></div>
+        <h3>Congenital chylous ascites</h3>
+        <p>Framed as a mechanotransduction disease of the lymphangiogenesis program: PIEZO1 surfaced as the ranked lead, held co-equal with a digenic Schlemm-axis model — its residual uncertainty stated rather than hidden.</p>
+        <div class="genes"><span>PIEZO1</span><span>Schlemm-axis digenic</span></div>
+        <span class="go">Read PDF <span class="a" aria-hidden="true">→</span></span>
+      </a>
+
+      <a class="paper rv" href="papers/omim138070_glucoglycinuria.pdf" target="_blank" rel="noopener">
+        <div class="top"><span class="kind">OMIM 138070</span><span class="badge null">Honest null</span></div>
         <h3>Glucoglycinuria</h3>
-        <p>Every single-gene unifier tested and excluded on a decisive feature. The exclusion ledger is the result — a reusable, trustworthy negative.</p>
-        <span class="go">Read PDF <span class="a">→</span></span>
+        <p>No single gene unifies it. Every candidate unifier — including a novel apical-tethering candidate, MYO1B — is excluded on a quantified axis, pointing to a two-module trait. The exclusion ledger <em>is</em> the result: a reusable, trustworthy negative.</p>
+        <div class="genes"><span>SLC5A2</span><span>SLC36A2</span><span>MYO1B (excluded)</span></div>
+        <span class="go">Read PDF <span class="a" aria-hidden="true">→</span></span>
       </a>
-      <a class="paper" href="papers/omim200400_achalasia.pdf" target="_blank" rel="noopener">
-        <div class="kind">OMIM 200400 · reclassification</div>
-        <h3>Familial Esophageal Achalasia</h3>
-        <p>Locus heterogeneity resolved across nitrergic and smooth-muscle arms, including a candidate no association method would have ranked.</p>
-        <span class="go">Read PDF <span class="a">→</span></span>
-      </a>
-      <a class="paper" href="papers/agentic_governance.pdf" target="_blank" rel="noopener">
-        <div class="kind">Meta · methodology</div>
-        <h3>Governing Agentic Behaviour in Scientific Discovery</h3>
-        <p>The behavioural-failure controls that keep long-running agents honest — anchoring, tunnel vision, premature closure — with this pipeline as the case study.</p>
-        <span class="go">Read PDF <span class="a">→</span></span>
+
+      <a class="paper rv d1" href="papers/agentic_governance.pdf" target="_blank" rel="noopener">
+        <div class="top"><span class="kind">Meta · methodology</span><span class="badge meta">Governance</span></div>
+        <h3>Conducting, not performing</h3>
+        <p>A reliability-validated behavioural characterisation of the multi-agent reasoner — anchoring, role collapse, confidence without discrimination, refusal to abstain — and the structural countermeasures that keep long-running agents honest.</p>
+        <span class="go">Read PDF <span class="a" aria-hidden="true">→</span></span>
       </a>
     </div>
-    <p style="margin-top:34px;color:var(--faint);font-size:.9rem;max-width:70ch">Familial esophageal achalasia (OMIM 200400) is shown from an earlier completed analysis; its run directory was archived for a fresh acceptance test, but the manuscript stands on its own.</p>
-  </section>
-</div>
+    <p class="note">Familial esophageal achalasia (OMIM 200400) is shown from an earlier completed analysis; its run directory was archived for a fresh acceptance test, but the manuscript stands on its own. Author names on the case manuscripts are placeholders in these drafts.</p>
+
+    <!-- QR band -->
+    <div class="qrband rv">
+      <div class="q"><img src="qr.svg" alt="QR code linking to this site" width="98" height="98"></div>
+      <div>
+        <h3>From the poster to the full argument</h3>
+        <p>Scan to return here from the ISMB poster, then open any manuscript to read the complete evidence trail, exclusion ledger, and the single experiment that would decide each case.</p>
+        <div class="u">momim-discovvery-pipeline.vercel.app</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
 <footer>
-  <div class="wrap" style="padding:0">
-    <div class="nm">Niel Vanhamel</div>
-    <div class="af">Ghent University · BioBix &nbsp;·&nbsp; AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases</div>
+  <div class="fwrap">
+    <div>
+      <div class="nm">Niel Vanhamel</div>
+      <div class="af">AI-Augmented Graph-Based Gene Discovery for Unsolved Mendelian Diseases · Ghent University (UGent) · BioBix, Van Criekinge Lab.</div>
+    </div>
+    <div class="fnav">
+      <span class="fh">Explore</span>
+      <a href="#problem">The problem</a>
+      <a href="#pipeline">The pipeline</a>
+      <a href="#governance">Governance</a>
+    </div>
+    <div class="fnav">
+      <span class="fh">Manuscripts</span>
+      <a href="papers/methods.pdf" target="_blank" rel="noopener">Methods paper</a>
+      <a href="papers/agentic_governance.pdf" target="_blank" rel="noopener">Governance paper</a>
+      <a href="#papers">All case studies</a>
+    </div>
+  </div>
+  <div class="base">
+    <span>Poster companion microsite · static, no tracking.</span>
+    <span>© 2026 Niel Vanhamel</span>
   </div>
 </footer>
-</main>
 
 <script>
 (function(){
   var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var panels={overview:document.getElementById('overview'),manuscripts:document.getElementById('manuscripts')};
-  function activate(name,push){if(!panels[name])return;
-    for(var k in panels)panels[k].classList.toggle('on',k===name);
-    document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.getAttribute('data-tab')===name);});
-    panels[name].querySelectorAll('.rv').forEach(function(el){el.classList.add('in');});
-    scrollTo(0,0);if(push)history.replaceState(null,'','#'+name);}
-  document.querySelectorAll('[data-tab]').forEach(function(t){t.addEventListener('click',function(e){e.preventDefault();activate(t.getAttribute('data-tab'),true);});});
-  if(location.hash==='#manuscripts')activate('manuscripts',false);
 
-  var bar=document.getElementById('bar'),tk=false;
-  addEventListener('scroll',function(){if(tk)return;tk=true;requestAnimationFrame(function(){
-    var m=(document.documentElement.scrollHeight-innerHeight)||1;bar.style.width=(scrollY/m*100)+'%';tk=false;});},{passive:true});
+  /* progress bar */
+  var bar=document.getElementById('bar'),hdr=document.getElementById('hdr'),tk=false;
+  function onScroll(){
+    if(tk)return;tk=true;
+    requestAnimationFrame(function(){
+      var m=(document.documentElement.scrollHeight-innerHeight)||1;
+      bar.style.width=(Math.min(1,scrollY/m)*100)+'%';
+      hdr.classList.toggle('scrolled',scrollY>8);
+      tk=false;
+    });
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
 
+  /* reveal on scroll */
   var items=[].slice.call(document.querySelectorAll('.rv'));
   if('IntersectionObserver' in window && !RM){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+    },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
     items.forEach(function(el){io.observe(el);});
-    setTimeout(function(){document.querySelectorAll('.panel.on .rv:not(.in)').forEach(function(el){if(el.getBoundingClientRect().top<innerHeight*1.15)el.classList.add('in');});},2200);
   } else { items.forEach(function(el){el.classList.add('in');}); }
+
+  /* scroll-spy nav */
+  var links=[].slice.call(document.querySelectorAll('nav.tabs a[href^="#"]:not(.nav-cta)'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));}).filter(Boolean);
+  if('IntersectionObserver' in window){
+    var spy=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          var id='#'+e.target.id;
+          links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')===id);});
+        }
+      });
+    },{rootMargin:'-45% 0px -50% 0px',threshold:0});
+    secs.forEach(function(s){spy.observe(s);});
+  }
 })();
-</script>
-<script type="module">
-  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-  mermaid.initialize({
-    startOnLoad:true, securityLevel:'loose', theme:'base',
-    themeVariables:{ fontFamily:'Inter, system-ui, sans-serif', fontSize:'15px',
-      lineColor:'#9fb0d4', primaryColor:'#eef2fb', primaryBorderColor:'#cdd9f2', primaryTextColor:'#22345f' },
-    flowchart:{ curve:'basis', nodeSpacing:24, rankSpacing:34, padding:12, useMaxWidth:true }
-  });
 </script>
 </body>
 </html>
